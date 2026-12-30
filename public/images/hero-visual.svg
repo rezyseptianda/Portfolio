@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" width="1200" height="1500" role="img" aria-label="Artistic monochrome grayscale portrait placeholder for Rezy Septianda">
+  <defs>
+    <radialGradient id="spot" cx="50%" cy="38%" r="58%">
+      <stop offset="0%" stop-color="#E5E5E5"/>
+      <stop offset="38%" stop-color="#737373"/>
+      <stop offset="72%" stop-color="#262626"/>
+      <stop offset="100%" stop-color="#0A0A0A"/>
+    </radialGradient>
+    <linearGradient id="bust" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#262626"/>
+      <stop offset="50%" stop-color="#111111"/>
+      <stop offset="100%" stop-color="#050505"/>
+    </linearGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.11"/>
+      </feComponentTransfer>
+    </filter>
+  </defs>
+
+  <!-- Studio Monochrome Backdrop -->
+  <rect width="1200" height="1500" fill="url(#spot)"/>
+
+  <!-- Subtle architectural horizon & vignette -->
+  <rect x="0" y="1020" width="1200" height="480" fill="#0A0A0A" fill-opacity="0.32"/>
+
+  <!-- Dramatic backlit editorial silhouette -->
+  <ellipse cx="600" cy="560" rx="220" ry="230" fill="#FFFFFF" fill-opacity="0.16"/>
+  <path d="M210 1500 C210 1070 375 880 600 880 C825 880 990 1070 990 1500 Z" fill="url(#bust)"/>
+  <ellipse cx="600" cy="575" rx="164" ry="206" fill="url(#bust)"/>
+  <!-- Rim light edge -->
+  <path d="M440 545 C450 400 545 360 645 375" fill="none" stroke="#F5F5F5" stroke-width="5" stroke-opacity="0.6" stroke-linecap="round"/>
+  <path d="M265 1190 C310 1020 420 910 560 890" fill="none" stroke="#E5E5E5" stroke-width="3" stroke-opacity="0.35" stroke-linecap="round"/>
+
+  <!-- Subtle editorial monogram stamp -->
+  <text x="80" y="1420" font-family="monospace" font-size="24" letter-spacing="6" fill="#F5F5F5" fill-opacity="0.45">REZY SEPTIANDA</text>
+  <text x="1120" y="1420" text-anchor="end" font-family="monospace" font-size="20" letter-spacing="3" fill="#A3A3A3" fill-opacity="0.55">PORTRAIT // PLACEHOLDER</text>
+
+  <!-- Film grain overlay -->
+  <rect width="1200" height="1500" filter="url(#grain)"/>
+</svg>

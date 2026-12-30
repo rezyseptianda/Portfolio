@@ -1,0 +1,336 @@
+"use client";
+
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from "framer-motion";
+import { ArrowUp, ArrowUpRight, Plus, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSmoothScroll } from "@/components/ui/SmoothScrollProvider";
+import type { NavItem, SocialLink } from "@/types/portfolio";
+
+interface NavbarProps {
+  brandInitials: string;
+  brandName: string;
+  navigation: NavItem[];
+  email: string;
+  emailSubject: string;
+  emailBody: string;
+  cvPath: string;
+  cvFileName: string;
+  socialLinks: SocialLink[];
+}
+
+const OPEN_EASE = [0.22, 1, 0.36, 1] as const;
+const CLOSE_EASE = [0.65, 0, 0.35, 1] as const;
+
+const listVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      delayChildren: 0.12,
+      staggerChildren: 0.055,
+    },
+  },
+  exit: {
+    transition: {
+      staggerChildren: 0.02,
+      staggerDirection: -1,
+    },
+  },
+};
+
+export function Navbar({
+  brandInitials,
+  brandName,
+  navigation,
+}: NavbarProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showTopBtn, setShowTopBtn] = useState(false);
+  const scrollTimerRef = useRef<number | null>(null);
+  const prefersReduced = useReducedMotion();
+  const { scrollTo, stop, start } = useSmoothScroll();
+  const { scrollYProgress } = useScroll();
+  const ringProgress = useSpring(scrollYProgress, {
+    stiffness: 200,
+    damping: 30,
+  });
+
+  const drawerLinks = useMemo<NavItem[]>(
+    () => [{ label: "Home", href: "#hero", sectionId: "hero" }, ...navigation],
+    [navigation]
+  );
+
+  useEffect(() => {
+    const onScroll = () => setShowTopBtn(window.scrollY > 360);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Lock background scroll purely via Lenis (no body overflow/transform layout shift)
+  useEffect(() => {
+    if (menuOpen) {
+      stop();
+    } else {
+      start();
+    }
+    return () => {
+      start();
+    };
+  }, [menuOpen, stop, start]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollTimerRef.current !== null) {
+        window.clearTimeout(scrollTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
+  const handleNavClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    event.preventDefault();
+    setMenuOpen(false);
+    start();
+
+    if (scrollTimerRef.current !== null) {
+      window.clearTimeout(scrollTimerRef.current);
+    }
+
+    const targetId = href.replace(/^#/, "");
+    scrollTimerRef.current = window.setTimeout(() => {
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        window.history.pushState(null, "", href);
+        scrollTo(targetEl);
+      }
+    }, 150);
+  };
+
+  return (
+    <>
+      {/* Fixed Minimal Chrome (mix-blend-difference keeps high contrast over dark & light) */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-[90] flex items-center justify-between px-5 py-5 mix-blend-difference sm:px-8 sm:py-6">
+        <a
+          href="#hero"
+          onClick={(event) => handleNavClick(event, "#hero")}
+          aria-label={`${brandName} — Back to top`}
+          className="focus-ring pointer-events-auto inline-flex h-10 w-10 items-center justify-center bg-pure-white font-display text-lg tracking-tight text-pure-black transition-transform hover:scale-105"
+        >
+          {brandInitials}
+        </a>
+
+        <button
+          type="button"
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-expanded={menuOpen}
+          aria-controls="side-navigation-drawer"
+          className="focus-ring pointer-events-auto inline-flex h-10 cursor-pointer items-center gap-2 px-2 font-mono text-xs font-semibold tracking-[0.16em] text-pure-white uppercase transition-opacity hover:opacity-75"
+        >
+          <span>Menu</span>
+          <Plus
+            size={16}
+            aria-hidden="true"
+            className={`transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              menuOpen ? "rotate-45" : "rotate-0"
+            }`}
+          />
+        </button>
+      </header>
+
+      {/* Right-Side Sliding White Drawer (Background stays 100% still & undimmed) */}
+      <AnimatePresence>
+        {menuOpen ? (
+          <div
+            key="side-drawer-root"
+            id="side-navigation-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site navigation"
+            className="fixed inset-0 z-[100] overflow-hidden"
+          >
+            {/* Transparent click-outside catcher — zero dim/fade over page */}
+            <div
+              onClick={() => setMenuOpen(false)}
+              className="fixed inset-0 bg-transparent"
+            />
+
+            {/* Pure transform slide panel */}
+            <motion.aside
+              key="drawer-panel"
+              initial={prefersReduced ? { x: "0%" } : { x: "100%" }}
+              animate={{
+                x: "0%",
+                transition: {
+                  duration: prefersReduced ? 0 : 0.55,
+                  ease: OPEN_EASE,
+                },
+              }}
+              exit={
+                prefersReduced
+                  ? { opacity: 0, transition: { duration: 0 } }
+                  : {
+                      x: "100%",
+                      transition: {
+                        duration: 0.4,
+                        ease: CLOSE_EASE,
+                      },
+                    }
+              }
+              data-lenis-prevent
+              className="fixed top-0 right-0 z-[101] flex h-dvh w-full flex-col overflow-hidden bg-white px-6 py-6 text-[#0A0A0A] shadow-[-16px_0_48px_rgba(0,0,0,0.12)] will-change-transform sm:w-[360px] sm:px-8 md:w-[400px]"
+            >
+              {/* Drawer Top Close Bar */}
+              <div className="flex items-center justify-end border-b border-black/10 pb-5">
+                <motion.button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  aria-label="Close navigation menu"
+                  initial={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
+                  animate={{
+                    opacity: 1,
+                    transition: {
+                      duration: prefersReduced ? 0 : 0.3,
+                      delay: prefersReduced ? 0 : 0.15,
+                      ease: OPEN_EASE,
+                    },
+                  }}
+                  exit={{
+                    opacity: 0,
+                    transition: { duration: prefersReduced ? 0 : 0.18 },
+                  }}
+                  className="focus-ring inline-flex h-10 cursor-pointer items-center gap-2 px-2 font-mono text-xs font-semibold tracking-[0.16em] text-[#0A0A0A] uppercase"
+                >
+                  <span>Close</span>
+                  <X size={16} aria-hidden="true" />
+                </motion.button>
+              </div>
+
+              {/* Navigation Links Only — Two-Stage Masked Slide-Up, Static on Hover */}
+              <nav
+                aria-label="Drawer navigation"
+                className="flex flex-1 flex-col justify-center overflow-x-hidden overflow-y-auto py-8"
+              >
+                <motion.ul
+                  variants={listVariants}
+                  initial={prefersReduced ? "visible" : "hidden"}
+                  animate="visible"
+                  exit="exit"
+                  className="divide-y divide-black/10"
+                >
+                  {drawerLinks.map((item, idx) => (
+                    <li key={item.sectionId}>
+                      <a
+                        href={item.href}
+                        onClick={(event) => handleNavClick(event, item.href)}
+                        className="focus-ring flex w-full min-w-0 items-center justify-between gap-3 py-4"
+                      >
+                        <span className="flex min-w-0 items-baseline gap-2.5">
+                          <span className="block overflow-hidden py-0.5">
+                            <motion.span
+                              variants={{
+                                hidden: { y: "115%" },
+                                visible: {
+                                  y: "0%",
+                                  transition: {
+                                    duration: prefersReduced ? 0 : 0.55,
+                                    ease: OPEN_EASE,
+                                  },
+                                },
+                                exit: {
+                                  y: "115%",
+                                  transition: {
+                                    duration: prefersReduced ? 0 : 0.22,
+                                    ease: CLOSE_EASE,
+                                  },
+                                },
+                              }}
+                              className="block truncate font-sans text-[clamp(1.45rem,2.5vw,2rem)] leading-[1.08] font-bold tracking-[-0.03em] text-[#0A0A0A] uppercase will-change-transform"
+                            >
+                              {item.label}
+                            </motion.span>
+                          </span>
+                          <motion.span
+                            variants={{
+                              hidden: { opacity: 0 },
+                              visible: {
+                                opacity: 1,
+                                transition: {
+                                  duration: prefersReduced ? 0 : 0.35,
+                                  delay: prefersReduced ? 0 : 0.16,
+                                  ease: OPEN_EASE,
+                                },
+                              },
+                              exit: {
+                                opacity: 0,
+                                transition: { duration: 0.15 },
+                              },
+                            }}
+                            className="font-mono shrink-0 text-xs leading-normal font-medium text-neutral-400"
+                          >
+                            {String(idx + 1).padStart(2, "0")}
+                          </motion.span>
+                        </span>
+                        <ArrowUpRight
+                          size={18}
+                          aria-hidden="true"
+                          className="shrink-0 text-neutral-400"
+                        />
+                      </a>
+                    </li>
+                  ))}
+                </motion.ul>
+              </nav>
+            </motion.aside>
+          </div>
+        ) : null}
+      </AnimatePresence>
+
+      {/* Bottom-Right Subtle Scroll-to-Top Control */}
+      <div className="fixed right-5 bottom-5 z-[70] flex items-center sm:right-8 sm:bottom-8">
+        <button
+          type="button"
+          onClick={() => scrollTo(0)}
+          aria-label="Scroll to top"
+          className={`focus-ring relative inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-hairline bg-surface/90 text-ink backdrop-blur-xs transition-all hover:border-ink hover:bg-ink hover:text-canvas ${
+            showTopBtn
+              ? "translate-y-0 opacity-100"
+              : "pointer-events-none translate-y-3 opacity-0"
+          }`}
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 44 44"
+            className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
+          >
+            <motion.circle
+              cx="22"
+              cy="22"
+              r="20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              style={{ pathLength: ringProgress }}
+            />
+          </svg>
+          <ArrowUp size={16} aria-hidden="true" />
+        </button>
+      </div>
+    </>
+  );
+}
