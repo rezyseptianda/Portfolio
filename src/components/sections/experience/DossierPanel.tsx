@@ -11,7 +11,7 @@ import { isSafeExternalUrl } from "@/lib/portfolio";
 interface DossierPanelProps {
   entry: DossierEntry;
   hasImage: boolean;
-  statusLabel: "PINNED" | "PREVIEWING";
+  statusLabel?: "PINNED" | "PREVIEWING";
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -27,9 +27,9 @@ export function DossierContent({
       {/* Compact Visual Artifact Frame (aspect 16:8 with blueprint fallback) */}
       <ArtifactFrame entry={entry} hasImage={hasImage} />
 
-      <div className="space-y-3.5 p-5 sm:p-6">
+      <div className="space-y-3 p-5 sm:px-6 sm:py-5">
         {/* Header Meta + Hero Metric Stamp */}
-        <div className="flex flex-col gap-3 border-b border-white/10 pb-4 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
+        <div className="flex flex-col gap-3 border-b border-white/10 pb-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
           <div className="min-w-0">
             <h3 className="font-sans text-[clamp(1.2rem,1.85vw,1.5rem)] leading-tight font-semibold tracking-tight text-[#F5F5F5]">
               {entry.role}
@@ -37,7 +37,7 @@ export function DossierContent({
             <p className="mt-1 text-sm font-medium text-neutral-200">
               {entry.organization}
             </p>
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-3.5 gap-y-1 font-mono text-[11px] text-neutral-400">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3.5 gap-y-1 font-mono text-[11px] text-neutral-400 sm:text-xs">
               <span>{entry.period}</span>
               <span className="inline-flex items-center gap-1">
                 <MapPin
@@ -53,9 +53,20 @@ export function DossierContent({
           {/* High-Contrast Editorial Metric Stamp */}
           <div className="shrink-0 sm:text-right">
             <p className="font-sans text-[clamp(1.85rem,2.6vw,2.35rem)] leading-none font-semibold tracking-tight text-[#F5F5F5] tabular-nums">
-              {entry.metric}
+              {entry.metric.includes(" / ")
+                ? entry.metric.split(" / ").map((part, idx, arr) => (
+                    <span key={idx}>
+                      {part}
+                      {idx < arr.length - 1 ? (
+                        <span className="mx-1 font-normal text-neutral-400">
+                          /
+                        </span>
+                      ) : null}
+                    </span>
+                  ))
+                : entry.metric}
             </p>
-            <p className="mt-1 font-mono text-[10px] tracking-[0.12em] text-[#E5B85C] uppercase sm:text-[11px]">
+            <p className="mt-1 font-mono text-[11px] tracking-[0.1em] text-[#E5B85C] uppercase">
               {entry.metricLabel}
             </p>
           </div>
@@ -67,7 +78,7 @@ export function DossierContent({
         </p>
 
         {/* Impact Bullets */}
-        <ul className="space-y-2 text-sm leading-snug text-neutral-300">
+        <ul className="space-y-1.5 text-sm leading-snug text-neutral-300">
           {entry.bullets.map((bullet, idx) => (
             <li key={idx} className="flex gap-2.5">
               <span
@@ -81,8 +92,8 @@ export function DossierContent({
           ))}
         </ul>
 
-        {/* Footer Row: Tech/Domain Pills + Optional Guarded External Proof Link */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+        {/* Footer: Tech/Domain Pills + Dedicated External Documentation Row */}
+        <div className="border-t border-white/10 pt-3.5">
           <ul
             aria-label="Technologies and domains"
             className="flex flex-wrap gap-1.5"
@@ -98,15 +109,17 @@ export function DossierContent({
           </ul>
 
           {showExternalLink && entry.externalLink ? (
-            <a
-              href={entry.externalLink.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="focus-ring inline-flex items-center gap-1.5 rounded-full border border-[#E5B85C]/50 bg-[#E5B85C]/10 px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[0.08em] text-[#E5B85C] uppercase transition-colors hover:border-[#E5B85C] hover:bg-[#E5B85C] hover:text-[#0A0A0A]"
-            >
-              <span>{entry.externalLink.label}</span>
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
+            <div className="mt-3 border-t border-white/10 pt-3">
+              <a
+                href={entry.externalLink.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="focus-ring inline-flex items-center gap-1.5 font-mono text-[11px] font-medium tracking-[0.1em] text-[#E5B85C] uppercase underline-offset-4 transition-colors hover:text-[#F2CE7E] hover:underline sm:text-xs"
+              >
+                <span>{entry.externalLink.label}</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            </div>
           ) : null}
         </div>
       </div>

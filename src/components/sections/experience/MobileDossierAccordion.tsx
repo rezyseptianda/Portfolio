@@ -39,11 +39,17 @@ export function MobileDossierAccordion({
               className="focus-ring flex w-full cursor-pointer items-start justify-between gap-4 py-5 text-left"
             >
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tracking-[0.14em] uppercase">
-                  <span className={isOpen ? "font-semibold text-[#E5B85C]" : "text-neutral-500"}>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tracking-[0.12em]">
+                  <span
+                    className={`uppercase ${
+                      isOpen ? "font-semibold text-[#E5B85C]" : "text-neutral-400"
+                    }`}
+                  >
                     {entry.id}
                   </span>
-                  <span className="text-neutral-400">{entry.period}</span>
+                  <span className="normal-case tracking-[0.02em] text-neutral-400 sm:text-xs">
+                    {entry.period}
+                  </span>
                 </div>
                 <h3
                   className={`mt-1.5 font-sans text-lg leading-snug font-semibold tracking-tight ${

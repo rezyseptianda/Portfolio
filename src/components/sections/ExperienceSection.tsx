@@ -106,7 +106,7 @@ export function ExperienceSection({ availableImages }: ExperienceSectionProps) {
               {EXPERIENCE_HEADER.headline}
             </h2>
           </div>
-          <p className="max-w-md text-sm leading-6 text-neutral-300 lg:max-w-sm lg:text-right">
+          <p className="max-w-md text-sm leading-6 text-neutral-300 lg:max-w-[430px] lg:text-right">
             {EXPERIENCE_HEADER.subcopy}
           </p>
         </div>
@@ -142,7 +142,7 @@ export function ExperienceSection({ availableImages }: ExperienceSectionProps) {
                   }}
                 />
 
-                <p className="mt-3.5 font-mono text-[11px] tracking-[0.06em] text-neutral-400">
+                <p className="mt-3.5 font-mono text-xs tracking-[0.04em] text-neutral-400">
                   {"Hover to preview · Click or use ↑↓ + Enter to pin"}
                 </p>
               </div>
@@ -151,7 +151,7 @@ export function ExperienceSection({ availableImages }: ExperienceSectionProps) {
                 {resolvedDesktopEntry ? (
                   <DossierPanel
                     entry={resolvedDesktopEntry}
-                    statusLabel={isPreviewing ? "PREVIEWING" : "PINNED"}
+                    statusLabel={isPreviewing ? "PREVIEWING" : undefined}
                     hasImage={Boolean(availableImages[resolvedDesktopEntry.id])}
                   />
                 ) : null}

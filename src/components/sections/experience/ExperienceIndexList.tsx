@@ -130,15 +130,15 @@ export function ExperienceIndexList({
               }`}
             />
 
-            <div className="flex items-center justify-between gap-3 font-mono text-[11px] tracking-[0.14em] uppercase">
+            <div className="flex items-center justify-between gap-3 font-mono text-[11px] tracking-[0.12em]">
               <span
-                className={
+                className={`uppercase ${
                   isPinned
                     ? "font-semibold text-[#E5B85C]"
                     : isHoveredPreview
                       ? "font-semibold text-neutral-200"
                       : "text-neutral-400 group-hover:text-neutral-200"
-                }
+                }`}
               >
                 {entry.id}
                 {isPinned
@@ -148,17 +148,19 @@ export function ExperienceIndexList({
                     : ""}
               </span>
               <span
-                className={isActive ? "text-neutral-300" : "text-neutral-400"}
+                className={`shrink-0 normal-case tracking-[0.02em] sm:text-xs ${
+                  isActive ? "text-neutral-300" : "text-neutral-400"
+                }`}
               >
                 {entry.period}
               </span>
             </div>
 
             <h3
-              className={`font-sans text-[17px] leading-snug font-semibold tracking-tight transition-colors sm:text-[19px] ${
+              className={`font-sans text-[17px] leading-snug font-semibold tracking-tight transition-all sm:text-[19px] ${
                 isActive
-                  ? "text-[#F5F5F5]"
-                  : "text-neutral-300 group-hover:text-[#F5F5F5]"
+                  ? "text-[#F5F5F5] opacity-100"
+                  : "text-neutral-400 opacity-70 group-hover:text-neutral-200 group-hover:opacity-100"
               }`}
             >
               {entry.role}

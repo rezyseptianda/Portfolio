@@ -360,23 +360,23 @@ export function ArtifactFrame({ entry, hasImage }: ArtifactFrameProps) {
             fill
             sizes="(max-width: 1024px) 100vw, 58vw"
             onError={() => setImageError(true)}
-            className="object-cover object-center grayscale brightness-90 contrast-105 transition-all duration-500 ease-out group-hover/artifact:grayscale-0 group-hover/artifact:brightness-100"
+            className={`object-cover ${entry.objectPosition ?? "object-center"} grayscale brightness-[0.82] contrast-[1.05] transition-all duration-500 ease-out group-hover/artifact:grayscale-0 group-hover/artifact:brightness-100`}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111111]/70 via-transparent to-transparent transition-opacity duration-500 group-hover/artifact:opacity-35"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/65 transition-opacity duration-500 group-hover/artifact:opacity-80"
           />
-          {/* Top-left subtle identifier pushed safely below the bounding-box badge */}
+          {/* Top-left dark translucent identifier pushed safely below the bounding-box badge */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-4 left-3.5 bg-[#0A0A0A]/70 px-1.5 py-0.5 font-mono text-[10px] tracking-[0.14em] text-neutral-300 uppercase backdrop-blur-xs"
+            className="pointer-events-none absolute top-4 left-3.5 border border-white/15 bg-[#0A0A0A]/75 px-2 py-0.5 font-mono text-[11px] tracking-[0.12em] text-neutral-200 uppercase backdrop-blur-sm"
           >
             {`ARTIFACT_${entry.id}`}
           </span>
           {/* Dynamic media type badge shown once real image loads */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-[#0A0A0A]/85 to-transparent px-3.5 py-2 font-mono text-[10px] tracking-[0.14em] uppercase sm:text-[11px]">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between px-3.5 py-2 font-mono text-[11px] tracking-[0.12em] uppercase sm:text-xs">
             <span className="truncate text-[#E5B85C]">{entry.fallbackLabel}</span>
-            <span className="shrink-0 pl-3 text-neutral-300">{entry.mediaType}</span>
+            <span className="shrink-0 pl-3 text-neutral-200">{entry.mediaType}</span>
           </div>
         </>
       ) : (
@@ -393,11 +393,11 @@ export function ArtifactFrame({ entry, hasImage }: ArtifactFrameProps) {
           {/* Corner Identifier pushed safely below the top bounding-box badge */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-4 left-3.5 font-mono text-[10px] tracking-[0.14em] text-neutral-400 uppercase"
+            className="pointer-events-none absolute top-4 left-3.5 border border-white/15 bg-[#0A0A0A]/75 px-2 py-0.5 font-mono text-[11px] tracking-[0.12em] text-neutral-200 uppercase backdrop-blur-sm"
           >
             {`ARTIFACT_${entry.id}`}
           </span>
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between border-t border-white/15 bg-[#0A0A0A]/85 px-3.5 py-1.5 font-mono text-[10px] tracking-[0.14em] uppercase sm:text-[11px]">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between border-t border-white/15 bg-[#0A0A0A]/85 px-3.5 py-1.5 font-mono text-[11px] tracking-[0.12em] uppercase sm:text-xs">
             <span className="truncate text-[#E5B85C]">{entry.fallbackLabel}</span>
             <span className="shrink-0 pl-3 text-neutral-300">BLUEPRINT</span>
           </div>
