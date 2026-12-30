@@ -9,6 +9,7 @@ import {
 } from "framer-motion";
 import { ArrowUp, ArrowUpRight, Plus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { MagneticElement } from "@/components/ui/MagneticElement";
 import { useSmoothScroll } from "@/components/ui/SmoothScrollProvider";
 import type { NavItem, SocialLink } from "@/types/portfolio";
 
@@ -49,6 +50,7 @@ export function Navbar({
   navigation,
 }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hoveredSectionId, setHoveredSectionId] = useState<string | null>(null);
   const [showTopBtn, setShowTopBtn] = useState(false);
   const scrollTimerRef = useRef<number | null>(null);
   const prefersReduced = useReducedMotion();
@@ -193,37 +195,50 @@ export function Navbar({
                     }
               }
               data-lenis-prevent
-              className="fixed top-0 right-0 z-[101] flex h-dvh w-full flex-col overflow-hidden bg-white px-6 py-6 text-[#0A0A0A] shadow-[-16px_0_48px_rgba(0,0,0,0.12)] will-change-transform sm:w-[360px] sm:px-8 md:w-[400px]"
+              className="fixed top-0 right-0 z-[101] flex h-dvh w-full flex-col overflow-hidden bg-white py-6 pr-6 pl-5 text-[#0A0A0A] shadow-[-16px_0_48px_rgba(0,0,0,0.12)] will-change-transform sm:w-[460px] sm:pr-8 sm:pl-7 md:w-[500px] md:pr-9 md:pl-8 lg:w-[540px]"
             >
-              {/* Drawer Top Close Bar */}
-              <div className="flex items-center justify-end border-b border-black/10 pb-5">
-                <motion.button
-                  type="button"
-                  onClick={() => setMenuOpen(false)}
-                  aria-label="Close navigation menu"
-                  initial={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
-                  animate={{
-                    opacity: 1,
-                    transition: {
-                      duration: prefersReduced ? 0 : 0.3,
-                      delay: prefersReduced ? 0 : 0.15,
-                      ease: OPEN_EASE,
-                    },
-                  }}
-                  exit={{
-                    opacity: 0,
-                    transition: { duration: prefersReduced ? 0 : 0.18 },
-                  }}
-                  className="focus-ring inline-flex h-10 cursor-pointer items-center gap-2 px-2 font-mono text-xs font-semibold tracking-[0.16em] text-[#0A0A0A] uppercase"
+              {/* Drawer Top Close Bar (clean, no divider line) */}
+              <div className="flex items-center justify-end pb-4">
+                <MagneticElement
+                  strength={0.3}
+                  maxOffset={8}
+                  stiffness={300}
+                  damping={22}
+                  mass={0.3}
                 >
-                  <span>Close</span>
-                  <X size={16} aria-hidden="true" />
-                </motion.button>
+                  <motion.button
+                    type="button"
+                    onClick={() => setMenuOpen(false)}
+                    aria-label="Close navigation menu"
+                    initial={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
+                    animate={{
+                      opacity: 1,
+                      transition: {
+                        duration: prefersReduced ? 0 : 0.3,
+                        delay: prefersReduced ? 0 : 0.15,
+                        ease: OPEN_EASE,
+                      },
+                    }}
+                    exit={{
+                      opacity: 0,
+                      transition: { duration: prefersReduced ? 0 : 0.18 },
+                    }}
+                    className="focus-ring group inline-flex h-10 cursor-pointer items-center gap-2 px-2 font-mono text-xs font-semibold tracking-[0.16em] text-[#0A0A0A] uppercase"
+                  >
+                    <span>Close</span>
+                    <X
+                      size={16}
+                      aria-hidden="true"
+                      className="transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:rotate-90"
+                    />
+                  </motion.button>
+                </MagneticElement>
               </div>
 
-              {/* Navigation Links Only — Two-Stage Masked Slide-Up, Static on Hover */}
+              {/* Navigation Links Only — Open Airy Layout with Magnetic Pull & Dot Cue */}
               <nav
                 aria-label="Drawer navigation"
+                onMouseLeave={() => setHoveredSectionId(null)}
                 className="flex flex-1 flex-col justify-center overflow-x-hidden overflow-y-auto py-8"
               >
                 <motion.ul
@@ -231,69 +246,95 @@ export function Navbar({
                   initial={prefersReduced ? "visible" : "hidden"}
                   animate="visible"
                   exit="exit"
-                  className="divide-y divide-black/10"
+                  className="flex flex-col gap-1 pr-2 pl-1 sm:gap-1.5"
                 >
-                  {drawerLinks.map((item, idx) => (
-                    <li key={item.sectionId}>
-                      <a
-                        href={item.href}
-                        onClick={(event) => handleNavClick(event, item.href)}
-                        className="focus-ring flex w-full min-w-0 items-center justify-between gap-3 py-4"
+                  {drawerLinks.map((item, idx) => {
+                    const isHovered = hoveredSectionId === item.sectionId;
+                    const isDimmed =
+                      hoveredSectionId !== null && !isHovered;
+
+                    return (
+                      <li
+                        key={item.sectionId}
+                        onMouseEnter={() =>
+                          setHoveredSectionId(item.sectionId)
+                        }
+                        className={`transition-opacity duration-200 ease-out ${
+                          isDimmed ? "opacity-45" : "opacity-100"
+                        }`}
                       >
-                        <span className="flex min-w-0 items-baseline gap-2.5">
-                          <span className="block overflow-hidden py-0.5">
-                            <motion.span
-                              variants={{
-                                hidden: { y: "115%" },
-                                visible: {
-                                  y: "0%",
-                                  transition: {
-                                    duration: prefersReduced ? 0 : 0.55,
-                                    ease: OPEN_EASE,
-                                  },
-                                },
-                                exit: {
-                                  y: "115%",
-                                  transition: {
-                                    duration: prefersReduced ? 0 : 0.22,
-                                    ease: CLOSE_EASE,
-                                  },
-                                },
-                              }}
-                              className="block truncate font-sans text-[clamp(1.45rem,2.5vw,2rem)] leading-[1.08] font-bold tracking-[-0.03em] text-[#0A0A0A] uppercase will-change-transform"
-                            >
-                              {item.label}
-                            </motion.span>
-                          </span>
-                          <motion.span
-                            variants={{
-                              hidden: { opacity: 0 },
-                              visible: {
-                                opacity: 1,
-                                transition: {
-                                  duration: prefersReduced ? 0 : 0.35,
-                                  delay: prefersReduced ? 0 : 0.16,
-                                  ease: OPEN_EASE,
-                                },
-                              },
-                              exit: {
-                                opacity: 0,
-                                transition: { duration: 0.15 },
-                              },
-                            }}
-                            className="font-mono shrink-0 text-xs leading-normal font-medium text-neutral-400"
+                        <MagneticElement
+                          strength={0.2}
+                          maxOffset={10}
+                          stiffness={260}
+                          damping={20}
+                          mass={0.35}
+                        >
+                          <a
+                            href={item.href}
+                            onClick={(event) => handleNavClick(event, item.href)}
+                            className="focus-ring flex w-full min-w-0 items-center justify-between gap-3 py-1.5 pr-1"
                           >
-                            {String(idx + 1).padStart(2, "0")}
-                          </motion.span>
-                        </span>
-                        <ArrowUpRight
-                          size={18}
-                          aria-hidden="true"
-                          className="shrink-0 text-neutral-400"
-                        />
-                      </a>
-                    </li>
-                  ))}
+                            <span className="flex min-w-0 items-start gap-2">
+                              <span className="block overflow-hidden py-0.5">
+                                <motion.span
+                                  variants={{
+                                    hidden: { y: "115%" },
+                                    visible: {
+                                      y: "0%",
+                                      transition: {
+                                        duration: prefersReduced ? 0 : 0.55,
+                                        ease: OPEN_EASE,
+                                      },
+                                    },
+                                    exit: {
+                                      y: "115%",
+                                      transition: {
+                                        duration: prefersReduced ? 0 : 0.22,
+                                        ease: CLOSE_EASE,
+                                      },
+                                    },
+                                  }}
+                                  className="block whitespace-nowrap font-sans text-[clamp(1.75rem,3vw,2.65rem)] leading-[1.05] font-bold tracking-[-0.035em] text-[#0A0A0A] uppercase will-change-transform"
+                                >
+                                  {item.label}
+                                </motion.span>
+                              </span>
+                              <motion.span
+                                variants={{
+                                  hidden: { opacity: 0 },
+                                  visible: {
+                                    opacity: 1,
+                                    transition: {
+                                      duration: prefersReduced ? 0 : 0.35,
+                                      delay: prefersReduced ? 0 : 0.16,
+                                      ease: OPEN_EASE,
+                                    },
+                                  },
+                                  exit: {
+                                    opacity: 0,
+                                    transition: { duration: 0.15 },
+                                  },
+                                }}
+                                className={`font-mono mt-1 shrink-0 text-xs leading-none font-medium transition-colors sm:mt-1.5 sm:text-sm ${
+                                  isHovered
+                                    ? "text-[#E5B85C]"
+                                    : "text-neutral-400"
+                                }`}
+                              >
+                                {String(idx + 1).padStart(2, "0")}
+                              </motion.span>
+                            </span>
+                            <ArrowUpRight
+                              size={20}
+                              aria-hidden="true"
+                              className="h-5 w-5 shrink-0 text-neutral-400"
+                            />
+                          </a>
+                        </MagneticElement>
+                      </li>
+                    );
+                  })}
                 </motion.ul>
               </nav>
             </motion.aside>
