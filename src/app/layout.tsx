@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Anton, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { CustomCursor } from "@/components/ui/CustomCursor";
 import { MotionProvider } from "@/components/ui/MotionProvider";
@@ -22,10 +23,10 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const jetbrainsMono = localFont({
+  src: "./fonts/JetBrainsMono-Variable.woff2",
   variable: "--font-jetbrains-mono",
+  weight: "100 800",
   display: "swap",
 });
 
