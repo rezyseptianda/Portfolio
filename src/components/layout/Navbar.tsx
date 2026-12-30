@@ -7,7 +7,7 @@ import {
   useScroll,
   useSpring,
 } from "framer-motion";
-import { ArrowUp, ArrowUpRight, Plus, X } from "lucide-react";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MagneticElement } from "@/components/ui/MagneticElement";
 import { useSmoothScroll } from "@/components/ui/SmoothScrollProvider";
@@ -126,7 +126,7 @@ export function Navbar({
 
   return (
     <>
-      {/* Fixed Minimal Chrome (solid high-contrast backing stays crisp over mid-tone photos) */}
+      {/* Fixed Minimal Chrome — RS Brand Mark */}
       <header className="pointer-events-none fixed inset-x-0 top-0 z-[90] flex items-center justify-between px-5 py-5 sm:px-8 sm:py-6">
         <a
           href="#hero"
@@ -136,24 +136,83 @@ export function Navbar({
         >
           {brandInitials}
         </a>
-
-        <button
-          type="button"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-expanded={menuOpen}
-          aria-controls="side-navigation-drawer"
-          className="focus-ring pointer-events-auto inline-flex cursor-pointer items-center gap-2 rounded-sm border border-white/15 bg-[#0A0A0A]/55 px-3 py-1.5 font-mono text-xs font-semibold tracking-[0.16em] text-[#F5F5F5] uppercase backdrop-blur-md transition-colors hover:border-white/40 hover:bg-[#0A0A0A]/75"
-        >
-          <span>Menu</span>
-          <Plus
-            size={15}
-            aria-hidden="true"
-            className={`transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              menuOpen ? "rotate-45" : "rotate-0"
-            }`}
-          />
-        </button>
       </header>
+
+      {/* Single Persistent Morphing Toggle (stays pinned above white drawer panel) */}
+      <div className="fixed top-5 right-5 z-[110] sm:top-6 sm:right-8">
+        <MagneticElement
+          strength={0.26}
+          maxOffset={8}
+          stiffness={300}
+          damping={22}
+          mass={0.3}
+        >
+          <motion.button
+            type="button"
+            layout
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-controls="side-navigation-drawer"
+            transition={{ layout: { duration: 0.32, ease: OPEN_EASE } }}
+            className={`focus-ring group inline-flex h-10 min-w-[96px] cursor-pointer items-center justify-center gap-2 rounded-sm border px-3.5 font-mono text-xs font-semibold tracking-[0.16em] uppercase backdrop-blur-md transition-colors duration-300 ${
+              menuOpen
+                ? "border-[#0A0A0A]/20 bg-white/85 text-[#0A0A0A] hover:border-[#0A0A0A]/50 hover:bg-[#0A0A0A]/[0.06]"
+                : "border-white/15 bg-[#0A0A0A]/55 text-[#F5F5F5] hover:border-white/40 hover:bg-[#0A0A0A]/75"
+            }`}
+          >
+            <span className="relative inline-flex h-[1.1em] overflow-hidden leading-none">
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span
+                  key={menuOpen ? "close" : "menu"}
+                  initial={
+                    prefersReduced
+                      ? { opacity: 1 }
+                      : { y: menuOpen ? "100%" : "-100%", opacity: 0 }
+                  }
+                  animate={{ y: "0%", opacity: 1 }}
+                  exit={
+                    prefersReduced
+                      ? { opacity: 0 }
+                      : { y: menuOpen ? "-100%" : "100%", opacity: 0 }
+                  }
+                  transition={{
+                    duration: prefersReduced ? 0 : 0.3,
+                    ease: OPEN_EASE,
+                  }}
+                  className="inline-block whitespace-nowrap will-change-transform"
+                >
+                  {menuOpen ? "Close" : "Menu"}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+
+            {/* Single crisp geometric + icon that pivots smoothly into × */}
+            <motion.span
+              aria-hidden="true"
+              animate={{ rotate: menuOpen ? 45 : 0 }}
+              transition={
+                prefersReduced
+                  ? { duration: 0 }
+                  : { type: "spring", stiffness: 340, damping: 24, mass: 0.4 }
+              }
+              className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center will-change-transform"
+            >
+              <svg
+                viewBox="0 0 14 14"
+                className="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:rotate-90"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="square"
+              >
+                <path d="M7 1.5V12.5" />
+                <path d="M1.5 7H12.5" />
+              </svg>
+            </motion.span>
+          </motion.button>
+        </MagneticElement>
+      </div>
 
       {/* Right-Side Sliding White Drawer (Background stays 100% still & undimmed) */}
       <AnimatePresence>
@@ -195,51 +254,13 @@ export function Navbar({
                     }
               }
               data-lenis-prevent
-              className="fixed top-0 right-0 z-[101] flex h-dvh w-full flex-col overflow-hidden bg-white py-6 pr-6 pl-5 text-[#0A0A0A] shadow-[-16px_0_48px_rgba(0,0,0,0.12)] will-change-transform sm:w-[460px] sm:pr-8 sm:pl-7 md:w-[500px] md:pr-9 md:pl-8 lg:w-[540px]"
+              className="fixed top-0 right-0 z-[101] flex h-dvh w-full flex-col overflow-hidden bg-white pt-20 pr-6 pb-6 pl-5 text-[#0A0A0A] shadow-[-16px_0_48px_rgba(0,0,0,0.12)] will-change-transform sm:w-[460px] sm:pr-8 sm:pl-7 md:w-[500px] md:pr-9 md:pl-8 lg:w-[540px]"
             >
-              {/* Drawer Top Close Bar (clean, no divider line) */}
-              <div className="flex items-center justify-end pb-4">
-                <MagneticElement
-                  strength={0.3}
-                  maxOffset={8}
-                  stiffness={300}
-                  damping={22}
-                  mass={0.3}
-                >
-                  <motion.button
-                    type="button"
-                    onClick={() => setMenuOpen(false)}
-                    aria-label="Close navigation menu"
-                    initial={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
-                    animate={{
-                      opacity: 1,
-                      transition: {
-                        duration: prefersReduced ? 0 : 0.3,
-                        delay: prefersReduced ? 0 : 0.15,
-                        ease: OPEN_EASE,
-                      },
-                    }}
-                    exit={{
-                      opacity: 0,
-                      transition: { duration: prefersReduced ? 0 : 0.18 },
-                    }}
-                    className="focus-ring group inline-flex h-10 cursor-pointer items-center gap-2 px-2 font-mono text-xs font-semibold tracking-[0.16em] text-[#0A0A0A] uppercase"
-                  >
-                    <span>Close</span>
-                    <X
-                      size={16}
-                      aria-hidden="true"
-                      className="transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:rotate-90"
-                    />
-                  </motion.button>
-                </MagneticElement>
-              </div>
-
-              {/* Navigation Links Only — Open Airy Layout with Magnetic Pull & Dot Cue */}
+              {/* Navigation Links Only — Open Airy Layout with Magnetic Pull */}
               <nav
                 aria-label="Drawer navigation"
                 onMouseLeave={() => setHoveredSectionId(null)}
-                className="flex flex-1 flex-col justify-center overflow-x-hidden overflow-y-auto py-8"
+                className="flex flex-1 flex-col justify-center overflow-x-hidden overflow-y-auto py-6"
               >
                 <motion.ul
                   variants={listVariants}

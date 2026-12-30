@@ -109,15 +109,31 @@ export function DossierContent({
           </ul>
 
           {showExternalLink && entry.externalLink ? (
-            <div className="mt-3 border-t border-white/10 pt-3">
+            <div className="mt-5 border-t border-white/10 pt-4">
               <a
                 href={entry.externalLink.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="focus-ring inline-flex items-center gap-1.5 font-mono text-[11px] font-medium tracking-[0.1em] text-[#E5B85C] uppercase underline-offset-4 transition-colors hover:text-[#F2CE7E] hover:underline sm:text-xs"
+                className="group/doc focus-ring relative inline-flex cursor-pointer items-center overflow-hidden rounded-[2px] border border-[#E5B85C]/30 bg-[#E5B85C]/[0.045] font-mono text-[11px] font-medium tracking-[0.12em] text-[#E5B85C] uppercase transition-colors duration-300 hover:border-[#E5B85C]/70 hover:bg-[#E5B85C]/[0.11] sm:text-xs"
               >
-                <span>{entry.externalLink.label}</span>
-                <ArrowUpRight size={14} aria-hidden="true" />
+                <span className="px-3.5 py-2">{entry.externalLink.label}</span>
+                <span
+                  aria-hidden="true"
+                  className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden border-l border-[#E5B85C]/25 transition-colors duration-300 group-hover/doc:border-[#E5B85C]/55"
+                >
+                  <ArrowUpRight
+                    size={14}
+                    className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/doc:translate-x-[140%] group-hover/doc:-translate-y-[140%]"
+                  />
+                  <ArrowUpRight
+                    size={14}
+                    className="absolute -translate-x-[140%] translate-y-[140%] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/doc:translate-x-0 group-hover/doc:translate-y-0"
+                  />
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-[#E5B85C] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/doc:scale-x-100"
+                />
               </a>
             </div>
           ) : null}

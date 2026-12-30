@@ -146,7 +146,7 @@ export const EXPERIENCE_DOSSIERS: DossierEntry[] = [
     ],
     tags: ["Python", "Tkinter", "HCD", "Excel Automation", "Desktop GUI"],
     imagePath: "/experience/samsat-gui.jpeg",
-    objectPosition: "object-[center_15%]",
+    objectPosition: "object-[50%_24%]",
     // TODO: Switch back to SAMSAT_INVENTORY_GUI + UI_CAPTURE if replacing photo with a GUI screenshot
     mediaType: "FIELD_PHOTO",
     fallbackLabel: "SAMSAT_STAKEHOLDER_SESSION",
