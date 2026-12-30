@@ -2,6 +2,7 @@
 
 import {
   motion,
+  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -14,6 +15,8 @@ import { useCvViewer } from "@/components/ui/CvViewerModal";
 import { TechBrandIcon } from "@/components/ui/TechBrandIcon";
 import { isSafeExternalUrl } from "@/lib/portfolio";
 import type { PortfolioData } from "@/types/portfolio";
+
+const MotionImage = motion.create(Image);
 
 interface AboutSectionProps {
   profile: PortfolioData["profile"];
@@ -51,6 +54,7 @@ export function AboutSection({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const prefersReduced = useReducedMotion();
   const [imageError, setImageError] = useState(false);
+  const [contentInteractive, setContentInteractive] = useState(false);
   const { openCvViewer } = useCvViewer();
 
   const photoSrc =
@@ -78,50 +82,82 @@ export function AboutSection({
     mass: 0.5,
   });
 
-  // Container morph geometry keeps `object-cover object-center` framing centered (no over-crop)
-  // 0.00 - 0.12 : hold full-screen (100vw x 100vh)
-  // 0.12 - 0.68 : morph smoothly into top-left vertical rounded-xl frame (24vw x 58vh)
-  // 0.68 - 1.00 : hold final position cleanly
+  // Brisk scroll-linked morph geometry:
+  // 0.00 - 0.10 : hold full-bleed (100vw x 100vh)
+  // 0.10 - 0.62 : morph smoothly into left vertical rounded-xl portrait (24vw x 62vh)
+  // 0.62 - 1.00 : hold final position cleanly
   const frameWidth = useTransform(
     smoothProgress,
-    [0, 0.12, 0.68, 1],
+    [0, 0.1, 0.62, 1],
     ["100vw", "100vw", "24vw", "24vw"]
   );
   const frameHeight = useTransform(
     smoothProgress,
-    [0, 0.12, 0.68, 1],
+    [0, 0.1, 0.62, 1],
     ["100vh", "100vh", "62vh", "62vh"]
   );
   const frameTop = useTransform(
     smoothProgress,
-    [0, 0.12, 0.68, 1],
+    [0, 0.1, 0.62, 1],
     ["0vh", "0vh", "17vh", "17vh"]
   );
   const frameLeft = useTransform(
     smoothProgress,
-    [0, 0.12, 0.68, 1],
+    [0, 0.1, 0.62, 1],
     ["0vw", "0vw", "5vw", "5vw"]
   );
   const frameRadius = useTransform(
     smoothProgress,
-    [0, 0.12, 0.68, 1],
+    [0, 0.1, 0.62, 1],
     [0, 0, 12, 12]
   );
 
-  // Subtle settle to exact 1.0 (no zoom/crop at final position)
+  // Soft starting scale (1.015 -> 1.0) so face headroom stays comfortable on wide 16:9 monitors
   const imgScale = useTransform(
     smoothProgress,
-    [0, 0.12, 0.68, 1],
-    [1.04, 1.04, 1, 1]
+    [0, 0.1, 0.62, 1],
+    [1.015, 1.015, 1, 1]
+  );
+
+  // Smooth vertical framing: lower crop during full-bleed (50% 54%) -> centered in portrait card (50% 50%)
+  // Adjust 54% by +/- 2-5% if you want more headroom (lower %) or more neck/shoulder (higher %)
+  const imgObjectPosition = useTransform(
+    smoothProgress,
+    [0, 0.1, 0.62, 1],
+    ["50% 54%", "50% 54%", "50% 50%", "50% 50%"]
+  );
+
+  // Edge vignette calms header corners during full-bleed phase, softens once settled
+  const vignetteOpacity = useTransform(
+    smoothProgress,
+    [0, 0.12, 0.62, 1],
+    [1, 1, 0.25, 0.25]
   );
 
   // Caption beneath photo appears once morph settles and stays locked at opacity: 1
-  const captionOpacity = useTransform(smoothProgress, [0.58, 0.78, 1], [0, 1, 1]);
-  const captionY = useTransform(smoothProgress, [0.58, 0.78, 1], [10, 0, 0]);
+  const captionOpacity = useTransform(
+    smoothProgress,
+    [0, 0.68, 0.88, 1],
+    [0, 0, 1, 1]
+  );
+  const captionY = useTransform(smoothProgress, [0, 0.68, 0.9, 1], [10, 10, 0, 0]);
 
-  // Text column enters smoothly (0.45 - 0.85) and stays permanently locked at opacity: 1
-  const statementOpacity = useTransform(smoothProgress, [0.45, 0.72, 1], [0, 1, 1]);
-  const statementY = useTransform(smoothProgress, [0.45, 0.85, 1], [36, 0, 0]);
+  // Text column stays completely hidden until photo finishes ~72% of travel (zero mid-morph slice)
+  const statementOpacity = useTransform(
+    smoothProgress,
+    [0, 0.72, 0.94, 1],
+    [0, 0, 1, 1]
+  );
+  const statementY = useTransform(
+    smoothProgress,
+    [0, 0.72, 0.96, 1],
+    [16, 16, 0, 0]
+  );
+
+  useMotionValueEvent(smoothProgress, "change", (latest) => {
+    const next = latest >= 0.72;
+    setContentInteractive((prev) => (prev === next ? prev : next));
+  });
 
   const highlightedSupporting = renderHighlightedText(
     about.supportingText,
@@ -248,11 +284,11 @@ export function AboutSection({
       aria-labelledby="about-heading"
       className="relative bg-canvas"
     >
-      {/* Desktop Sticky Scroll-Linked Morph Showcase (460vh for calm 5-6+ scroll pacing) */}
+      {/* Desktop Sticky Scroll-Linked Morph Showcase (340vh brisk pacing, zero dead zone) */}
       {!prefersReduced ? (
-        <div ref={wrapperRef} className="relative hidden h-[460vh] md:block">
+        <div ref={wrapperRef} className="relative hidden h-[340vh] md:block">
           <div className="sticky top-0 h-screen w-full overflow-hidden bg-canvas">
-            {/* Morphing Portrait Frame (zero overlay text, centered framing) */}
+            {/* Morphing Portrait Frame (balanced headroom framing + soft vignette) */}
             <motion.div
               style={{
                 width: frameWidth,
@@ -267,16 +303,22 @@ export function AboutSection({
                 style={{ scale: imgScale }}
                 className="relative h-full w-full will-change-transform"
               >
-                <Image
+                <MotionImage
                   src={photoSrc}
                   alt={`Grayscale portrait of ${profile.fullName}`}
                   fill
                   sizes="(max-width: 1024px) 100vw, 100vw"
                   priority
                   onError={() => setImageError(true)}
-                  className="object-cover object-center grayscale contrast-110"
+                  style={{ objectPosition: imgObjectPosition }}
+                  className="object-cover grayscale contrast-110"
                 />
               </motion.div>
+              <motion.div
+                aria-hidden="true"
+                style={{ opacity: vignetteOpacity }}
+                className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/35"
+              />
             </motion.div>
 
             {/* Monospace Caption Directly Beneath Final Left Portrait */}
@@ -294,7 +336,11 @@ export function AboutSection({
             </motion.div>
 
             {/* Right Column: Aligned top-to-bottom with photo + caption */}
-            <div className="absolute inset-0 flex items-start pt-[17vh] pr-[5vw] pl-[34vw]">
+            <div
+              className={`absolute inset-0 flex items-start pt-[17vh] pr-[5vw] pl-[34vw] ${
+                contentInteractive ? "pointer-events-auto" : "pointer-events-none"
+              }`}
+            >
               <motion.div
                 style={{ opacity: statementOpacity, y: statementY }}
                 className="flex min-h-[calc(62vh+32px)] w-full max-w-[780px] will-change-transform"

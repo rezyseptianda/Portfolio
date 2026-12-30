@@ -48,7 +48,10 @@ export function HeroSection({ profile, hero }: HeroSectionProps) {
     isMounted && !prefersReduced && introPhase === "playing";
   const shouldAnimateReveal =
     isMounted && !prefersReduced && introPhase === "reveal";
-  const totalLetters = firstLetters.length + lastLetters.length;
+  // Optional: toggle warm-gold accent dot after last name
+  const showAccentDot = true;
+  const totalLetters =
+    firstLetters.length + lastLetters.length + (showAccentDot ? 1 : 0);
   const scrollCueDelay = shouldAnimateReveal
     ? Math.max(0.25, (totalLetters - 1) * LETTER_STAGGER + LETTER_DURATION - 0.12)
     : 0;
@@ -60,18 +63,37 @@ export function HeroSection({ profile, hero }: HeroSectionProps) {
       aria-labelledby="hero-heading"
       className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-x-clip bg-canvas px-3 py-24 sm:px-5 md:px-6"
     >
-      {/* Primary Focal Point: Condensed Ultra-Bold Anton with Rapid Letter-by-Letter Reveal */}
-      <div className="my-auto w-full overflow-x-clip text-center">
+      {/* Ultra-subtle obsidian vignette & micro-grain surface depth */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 50% 48%, rgba(255,255,255,0.035) 0%, rgba(10,10,10,0) 58%, rgba(0,0,0,0.45) 100%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.032]"
+        style={{
+          backgroundImage:
+            "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
+          backgroundSize: "180px 180px",
+        }}
+      />
+
+      {/* Primary Focal Point: Rebalanced Condensed Ultra-Bold Anton Name Mark */}
+      <div className="relative z-10 my-auto w-full overflow-x-clip text-center">
         <motion.h1
           id="hero-heading"
           aria-label={profile.fullName}
           style={isMounted ? { y: nameY, scale: nameScale } : undefined}
           className="flex w-full flex-col items-center justify-center text-center select-none will-change-transform"
         >
-          {/* First Name Row (`REZY`) */}
+          {/* First Name Row (`REZY`) — balanced ~1:1.9 ratio against `SEPTIANDA` */}
           <span
             aria-hidden="true"
-            className="inline-flex overflow-hidden pb-[0.06em] font-display text-[clamp(2rem,3.8vw,57px)] leading-[0.89] font-normal tracking-[0.06em] text-[#F5F5F5] uppercase"
+            className="inline-flex overflow-hidden pb-[0.04em] font-display text-[clamp(2.25rem,8.5vw,9.25rem)] leading-[0.88] font-normal tracking-[0.035em] text-[#F5F5F5] uppercase"
           >
             {firstLetters.map((char, idx) => (
               <motion.span
@@ -94,10 +116,10 @@ export function HeroSection({ profile, hero }: HeroSectionProps) {
             ))}
           </span>
 
-          {/* Last Name Row (`SEPTIANDA`) */}
+          {/* Last Name Row (`SEPTIANDA.`) — optically tightened tracking + single gold period */}
           <span
             aria-hidden="true"
-            className="mt-2 inline-flex w-full max-w-full justify-center overflow-hidden pr-[0.04em] pb-[0.04em] whitespace-nowrap font-display text-[clamp(3.6rem,21vw,24rem)] leading-[0.88] font-normal tracking-[-0.02em] text-[#F5F5F5] uppercase"
+            className="mt-1 inline-flex w-full max-w-full justify-center overflow-hidden pr-[0.02em] pb-[0.04em] whitespace-nowrap font-display text-[clamp(3.6rem,18.2vw,19.2rem)] leading-[0.86] font-normal tracking-[-0.032em] text-[#F5F5F5] uppercase sm:mt-1.5"
           >
             {lastLetters.map((char, idx) => (
               <motion.span
@@ -120,14 +142,35 @@ export function HeroSection({ profile, hero }: HeroSectionProps) {
                 {char}
               </motion.span>
             ))}
+            {showAccentDot ? (
+              <motion.span
+                // Optional: toggle warm-gold accent dot
+                initial={false}
+                animate={
+                  isWaitingForReveal
+                    ? { y: "110%", opacity: 0 }
+                    : { y: "0%", opacity: 1 }
+                }
+                transition={{
+                  duration: shouldAnimateReveal ? LETTER_DURATION : 0,
+                  delay: shouldAnimateReveal
+                    ? (firstLetters.length + lastLetters.length) * LETTER_STAGGER
+                    : 0,
+                  ease: LETTER_EASE,
+                }}
+                className="ml-[0.015em] inline-block text-[#E5B85C] will-change-transform"
+              >
+                .
+              </motion.span>
+            ) : null}
           </span>
         </motion.h1>
       </div>
 
-      {/* Scroll to Explore CTA (enters softly after final Hero letter lands) */}
+      {/* Scroll to Explore CTA (crisp contrast & gentle breathing arrow) */}
       <motion.div
         style={{ opacity: isMounted ? cueOpacity : 1 }}
-        className="absolute inset-x-0 bottom-7 flex justify-center sm:bottom-9"
+        className="absolute inset-x-0 bottom-7 z-10 flex justify-center sm:bottom-8"
       >
         <motion.a
           href="#about"
@@ -146,7 +189,7 @@ export function HeroSection({ profile, hero }: HeroSectionProps) {
             delay: shouldAnimateReveal ? scrollCueDelay : 0,
             ease: LETTER_EASE,
           }}
-          className="focus-ring group inline-flex flex-col items-center gap-2.5 px-3 py-1 font-mono text-xs font-medium tracking-[0.22em] text-[#F5F5F5]/80 uppercase transition-colors duration-200 hover:text-[#F5F5F5] will-change-transform"
+          className="focus-ring group inline-flex flex-col items-center gap-2.5 px-3 py-1 font-mono text-xs font-medium tracking-[0.22em] text-[#E5B85C] uppercase transition-colors duration-200 hover:text-[#F2CE7E] will-change-transform"
         >
           <span className="transition-transform duration-200 group-hover:-translate-y-0.5">
             {hero.scrollLabel}
@@ -155,13 +198,13 @@ export function HeroSection({ profile, hero }: HeroSectionProps) {
             animate={
               isMounted && !prefersReduced && isIntroDone
                 ? {
-                    y: [0, 7, 0],
-                    opacity: [0.55, 1, 0.55],
+                    y: [0, 6, 0],
+                    opacity: [0.7, 1, 0.7],
                   }
                 : undefined
             }
             transition={{
-              duration: 1.9,
+              duration: 2.1,
               repeat: Infinity,
               ease: "easeInOut",
             }}
@@ -169,9 +212,9 @@ export function HeroSection({ profile, hero }: HeroSectionProps) {
           >
             <span
               aria-hidden="true"
-              className="mb-0.5 block h-5 w-px bg-current"
+              className="mb-0.5 block h-5 w-[1.25px] bg-current"
             />
-            <ArrowDown size={15} aria-hidden="true" />
+            <ArrowDown size={15} strokeWidth={1.75} aria-hidden="true" />
           </motion.span>
         </motion.a>
       </motion.div>

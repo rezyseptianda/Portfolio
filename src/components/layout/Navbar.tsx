@@ -124,13 +124,13 @@ export function Navbar({
 
   return (
     <>
-      {/* Fixed Minimal Chrome (mix-blend-difference keeps high contrast over dark & light) */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-[90] flex items-center justify-between px-5 py-5 mix-blend-difference sm:px-8 sm:py-6">
+      {/* Fixed Minimal Chrome (solid high-contrast backing stays crisp over mid-tone photos) */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-[90] flex items-center justify-between px-5 py-5 sm:px-8 sm:py-6">
         <a
           href="#hero"
           onClick={(event) => handleNavClick(event, "#hero")}
           aria-label={`${brandName} — Back to top`}
-          className="focus-ring pointer-events-auto inline-flex h-10 w-10 items-center justify-center bg-pure-white font-display text-lg tracking-tight text-pure-black transition-transform hover:scale-105"
+          className="focus-ring pointer-events-auto inline-flex h-10 w-10 items-center justify-center bg-[#F5F5F5] font-display text-lg tracking-tight text-[#0A0A0A] shadow-[0_2px_14px_rgba(0,0,0,0.45)] transition-transform hover:scale-105"
         >
           {brandInitials}
         </a>
@@ -140,11 +140,11 @@ export function Navbar({
           onClick={() => setMenuOpen((prev) => !prev)}
           aria-expanded={menuOpen}
           aria-controls="side-navigation-drawer"
-          className="focus-ring pointer-events-auto inline-flex h-10 cursor-pointer items-center gap-2 px-2 font-mono text-xs font-semibold tracking-[0.16em] text-pure-white uppercase transition-opacity hover:opacity-75"
+          className="focus-ring pointer-events-auto inline-flex cursor-pointer items-center gap-2 rounded-sm border border-white/15 bg-[#0A0A0A]/55 px-3 py-1.5 font-mono text-xs font-semibold tracking-[0.16em] text-[#F5F5F5] uppercase backdrop-blur-md transition-colors hover:border-white/40 hover:bg-[#0A0A0A]/75"
         >
           <span>Menu</span>
           <Plus
-            size={16}
+            size={15}
             aria-hidden="true"
             className={`transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               menuOpen ? "rotate-45" : "rotate-0"

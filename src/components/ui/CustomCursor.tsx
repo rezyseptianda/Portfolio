@@ -1,13 +1,20 @@
 "use client";
 
 import { motion, useMotionValue, useSpring } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const INTERACTIVE_SELECTOR =
+  "a, button, [role='button'], input, textarea, [data-cursor='interactive']";
 
 export function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [hoveringInteractive, setHoveringInteractive] = useState(false);
   const [hiddenByRegion, setHiddenByRegion] = useState(false);
+
+  const visibleRef = useRef(false);
+  const hoverRef = useRef(false);
+  const hiddenRef = useRef(false);
 
   const mouseX = useMotionValue(-100);
   const mouseY = useMotionValue(-100);
@@ -33,24 +40,36 @@ export function CustomCursor() {
     const onMove = (event: MouseEvent) => {
       mouseX.set(event.clientX);
       mouseY.set(event.clientY);
-      setVisible(true);
 
-      const target = event.target as HTMLElement | null;
-      if (!target) {
-        setHoveringInteractive(false);
-        setHiddenByRegion(false);
-        return;
+      if (!visibleRef.current) {
+        visibleRef.current = true;
+        setVisible(true);
       }
 
-      const hideCursorEl = target.closest("[data-hide-cursor='true']");
-      setHiddenByRegion(Boolean(hideCursorEl));
+      const target = event.target as HTMLElement | null;
+      const nextHidden = Boolean(
+        target?.closest("[data-hide-cursor='true']")
+      );
+      if (nextHidden !== hiddenRef.current) {
+        hiddenRef.current = nextHidden;
+        setHiddenByRegion(nextHidden);
+      }
 
-      const interactiveEl = target.closest("a, button, [role='button']");
-      setHoveringInteractive(Boolean(interactiveEl));
+      const nextHover = Boolean(target?.closest(INTERACTIVE_SELECTOR));
+      if (nextHover !== hoverRef.current) {
+        hoverRef.current = nextHover;
+        setHoveringInteractive(nextHover);
+      }
     };
 
-    const onLeaveWindow = () => setVisible(false);
-    const onEnterWindow = () => setVisible(true);
+    const onLeaveWindow = () => {
+      visibleRef.current = false;
+      setVisible(false);
+    };
+    const onEnterWindow = () => {
+      visibleRef.current = true;
+      setVisible(true);
+    };
 
     window.addEventListener("mousemove", onMove, { passive: true });
     document.addEventListener("mouseleave", onLeaveWindow);
@@ -78,10 +97,17 @@ export function CustomCursor() {
       <motion.div
         animate={{
           opacity: visible && !hiddenByRegion ? 1 : 0,
-          scale: hiddenByRegion ? 0.2 : hoveringInteractive ? 2.2 : 1,
+          width: hiddenByRegion ? 4 : hoveringInteractive ? 34 : 10,
+          height: hiddenByRegion ? 4 : hoveringInteractive ? 34 : 10,
+          backgroundColor: hoveringInteractive
+            ? "rgba(255,255,255,0)"
+            : "rgba(255,255,255,1)",
+          borderColor: hoveringInteractive
+            ? "rgba(255,255,255,0.85)"
+            : "rgba(255,255,255,0)",
         }}
-        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-        className="h-2.5 w-2.5 rounded-full bg-pure-white"
+        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        className="rounded-full border border-solid"
       />
     </motion.div>
   );
