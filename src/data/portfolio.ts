@@ -15,7 +15,7 @@ import type { PortfolioData } from "@/types/portfolio";
 export const portfolioData: PortfolioData = {
   site: {
     name: "Rezy Septianda",
-    domain: "https://rezyseptianda.com",
+    domain: "https://rezyseptianda.site",
     locale: "en_US",
     title: "Rezy Septianda — Product-Minded Software Engineer & Frontend Builder",
     description:
