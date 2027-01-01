@@ -34,7 +34,7 @@ function easeInOutQuad(t: number): number {
 }
 
 export function Preloader() {
-  const { showPreloader, introPhase, triggerHeroReveal, completeIntro } =
+  const { showPreloader, isPlaying, triggerHeroReveal, completeIntro } =
     useIntro();
   const { stop, start } = useSmoothScroll();
 
@@ -51,23 +51,26 @@ export function Preloader() {
   const handoffTimerRef = useRef<number | null>(null);
   const completeTimerRef = useRef<number | null>(null);
 
-  // Lock body scroll and Lenis while preloader is mounted
+  // Lock root scroll and Lenis while preloader is mounted
+  // (lock `documentElement` rather than `body` so `body` never becomes a separate scroll container)
   useEffect(() => {
     if (!showPreloader) return;
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const prevOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
     stop();
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.documentElement.style.overflow = prevOverflow;
       start();
     };
   }, [showPreloader, stop, start]);
 
-  // Phase 1: Single-source progress (0 -> 100), brief hold at 100%, then Phase 2 zoom-in
+  // Phase 1: Single-source progress (0 -> 100), brief hold at 100%, then Phase 2 zoom-in.
+  // Depend on `isPlaying` (true for both "playing" and "reveal") so triggering the Hero
+  // reveal mid-zoom does not cancel `completeTimerRef` before unmount/unlock runs.
   useEffect(() => {
-    if (introPhase !== "playing" || startedRef.current) return;
+    if (!isPlaying || startedRef.current) return;
     startedRef.current = true;
 
     const startTime = performance.now();
@@ -93,7 +96,7 @@ export function Preloader() {
           }, ZOOM_HANDOFF_MS);
 
           completeTimerRef.current = window.setTimeout(() => {
-            document.body.style.overflow = "";
+            document.documentElement.style.overflow = "";
             start();
             completeIntro();
           }, ZOOM_TOTAL_MS);
@@ -104,6 +107,7 @@ export function Preloader() {
     rafRef.current = requestAnimationFrame(tick);
 
     return () => {
+      startedRef.current = false;
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       if (pauseTimerRef.current !== null) {
         window.clearTimeout(pauseTimerRef.current);
@@ -115,7 +119,7 @@ export function Preloader() {
         window.clearTimeout(completeTimerRef.current);
       }
     };
-  }, [introPhase, triggerHeroReveal, completeIntro, start]);
+  }, [isPlaying, triggerHeroReveal, completeIntro, start]);
 
   if (!showPreloader) return null;
 

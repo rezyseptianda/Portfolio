@@ -73,13 +73,10 @@ export function Navbar({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Lock background scroll purely via Lenis (no body overflow/transform layout shift)
+  // Lock background scroll purely via Lenis while open (no body overflow/transform layout shift)
   useEffect(() => {
-    if (menuOpen) {
-      stop();
-    } else {
-      start();
-    }
+    if (!menuOpen) return;
+    stop();
     return () => {
       start();
     };
@@ -223,12 +220,12 @@ export function Navbar({
             role="dialog"
             aria-modal="true"
             aria-label="Site navigation"
-            className="fixed inset-0 z-[100] overflow-hidden"
+            className="fixed inset-0 z-[100]"
           >
             {/* Transparent click-outside catcher — zero dim/fade over page */}
             <div
               onClick={() => setMenuOpen(false)}
-              className="fixed inset-0 bg-transparent"
+              className="fixed inset-0 z-0 bg-transparent"
             />
 
             {/* Pure transform slide panel */}
@@ -254,7 +251,7 @@ export function Navbar({
                     }
               }
               data-lenis-prevent
-              className="fixed top-0 right-0 z-[101] flex h-dvh w-full flex-col overflow-hidden bg-white pt-20 pr-6 pb-6 pl-5 text-[#0A0A0A] shadow-[-16px_0_48px_rgba(0,0,0,0.12)] will-change-transform sm:w-[460px] sm:pr-8 sm:pl-7 md:w-[500px] md:pr-9 md:pl-8 lg:w-[540px]"
+              className="fixed top-0 right-0 z-10 flex h-dvh w-full flex-col overflow-hidden bg-white pt-20 pr-6 pb-6 pl-5 text-[#0A0A0A] shadow-[-16px_0_48px_rgba(0,0,0,0.12)] will-change-transform sm:w-[460px] sm:pr-8 sm:pl-7 md:w-[500px] md:pr-9 md:pl-8 lg:w-[540px]"
             >
               {/* Navigation Links Only — Open Airy Layout with Magnetic Pull */}
               <nav
