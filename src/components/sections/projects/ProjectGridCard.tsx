@@ -2,11 +2,12 @@
 
 import { ArrowUpRight } from "lucide-react";
 import { ProjectArtifactFrame } from "@/components/sections/projects/ProjectArtifactFrame";
-import type { ProjectEntry } from "@/data/projects";
+import { formatProjectCaption, type ProjectEntry } from "@/data/projects";
 
 interface ProjectGridCardProps {
   project: ProjectEntry;
   displayIndex: number;
+  totalCount: number;
   hasImage: boolean;
   onSelect: (triggerEl: HTMLButtonElement) => void;
 }
@@ -14,10 +15,12 @@ interface ProjectGridCardProps {
 export function ProjectGridCard({
   project,
   displayIndex,
+  totalCount,
   hasImage,
   onSelect,
 }: ProjectGridCardProps) {
   const indexLabel = String(displayIndex + 1).padStart(2, "0");
+  const hudLabel = formatProjectCaption(project, displayIndex, totalCount);
 
   return (
     <button
@@ -32,12 +35,14 @@ export function ProjectGridCard({
           hasImage={hasImage}
           aspectClass="aspect-[16/10]"
           showHud={true}
+          hudLabel={hudLabel}
           grayscaleOnRest={true}
+          stagePaddingClass="p-4 pb-11 sm:p-5 sm:pb-12"
           sizes="(max-width: 1024px) 100vw, 50vw"
         />
         <span
           aria-hidden="true"
-          className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-[#0A0A0A]/85 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.12em] text-[#F5F5F5] uppercase backdrop-blur-xs transition-colors group-hover/card:bg-[#E5B85C] group-hover/card:text-[#0A0A0A]"
+          className="absolute top-3 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#0A0A0A]/85 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.12em] text-[#F5F5F5] uppercase backdrop-blur-xs transition-colors group-hover/card:bg-[#E5B85C] group-hover/card:text-[#0A0A0A]"
         >
           VIEW
           <ArrowUpRight size={11} />

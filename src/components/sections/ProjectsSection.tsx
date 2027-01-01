@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useMotionValue, useReducedMotion } from "frame
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FloatingReelPreview } from "@/components/sections/projects/FloatingReelPreview";
-import { ProjectDetailDrawer } from "@/components/sections/projects/ProjectDetailDrawer";
+import { ProjectDetailModal } from "@/components/sections/projects/ProjectDetailModal";
 import {
   ProjectFilterBar,
   type ProjectViewMode,
@@ -93,7 +93,7 @@ export function ProjectsSection({ availableImages }: ProjectsSectionProps) {
     setActiveProject(project);
   };
 
-  const handleCloseDrawer = () => {
+  const handleCloseModal = () => {
     setActiveProject(null);
     window.requestAnimationFrame(() => {
       lastTriggerRef.current?.focus();
@@ -221,6 +221,7 @@ export function ProjectsSection({ availableImages }: ProjectsSectionProps) {
                         key={project.id}
                         project={project}
                         displayIndex={idx}
+                        totalCount={filteredProjects.length}
                         hasImage={Boolean(availableImages[project.id])}
                         onSelect={(el) => handleOpenProject(project, el)}
                       />
@@ -237,6 +238,7 @@ export function ProjectsSection({ availableImages }: ProjectsSectionProps) {
                   key={project.id}
                   project={project}
                   displayIndex={idx}
+                  totalCount={filteredProjects.length}
                   hasImage={Boolean(availableImages[project.id])}
                   onSelect={(el) => handleOpenProject(project, el)}
                 />
@@ -287,12 +289,12 @@ export function ProjectsSection({ availableImages }: ProjectsSectionProps) {
         mouseY={mouseY}
       />
 
-      {/* Interactive Case Study Slide-Over Drawer */}
-      <ProjectDetailDrawer
+      {/* Centered Project Detail Pop-Up Modal */}
+      <ProjectDetailModal
         projects={filteredProjects}
         activeProject={activeProject}
         availableImages={availableImages}
-        onClose={handleCloseDrawer}
+        onClose={handleCloseModal}
         onSelectProject={(project) => setActiveProject(project)}
       />
     </section>

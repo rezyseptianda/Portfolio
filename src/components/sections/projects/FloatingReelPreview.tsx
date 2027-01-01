@@ -9,7 +9,7 @@ import {
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ProjectArtifactFrame } from "@/components/sections/projects/ProjectArtifactFrame";
-import type { ProjectEntry } from "@/data/projects";
+import { formatProjectCaption, type ProjectEntry } from "@/data/projects";
 
 interface FloatingReelPreviewProps {
   projects: ProjectEntry[];
@@ -51,12 +51,11 @@ export function FloatingReelPreview({
 
   const safeIndex = Math.max(0, Math.min(activeIndex, projects.length - 1));
   const currentProject = projects[safeIndex];
-  const hudCode = currentProject.code
-    .replace(/^\[\d+\s*·\s*/, "")
-    .replace(/\]$/, "");
-  const hudLabel = `[${String(safeIndex + 1).padStart(2, "0")}/${String(
+  const hudLabel = formatProjectCaption(
+    currentProject,
+    safeIndex,
     projects.length
-  ).padStart(2, "0")} · ${hudCode}]`;
+  );
 
   return createPortal(
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[80] hidden lg:block">
@@ -106,6 +105,7 @@ export function FloatingReelPreview({
                     hasImage={Boolean(availableImages[project.id])}
                     aspectClass="h-full w-full"
                     showHud={false}
+                    stagePaddingClass="p-4 pb-11"
                     sizes="460px"
                   />
                 </div>
@@ -141,9 +141,9 @@ export function FloatingReelPreview({
             duration: prefersReduced ? 0.1 : 0.24,
             ease: ENTER_EASE,
           }}
-          className="flex h-[78px] w-[78px] items-center justify-center rounded-full bg-[#E5B85C] text-[#0A0A0A] shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+          className="flex h-[62px] w-[62px] items-center justify-center rounded-full bg-[#E5B85C]/95 text-[#0A0A0A] shadow-[0_10px_28px_rgba(0,0,0,0.5)] backdrop-blur-xs"
         >
-          <span className="font-mono text-[11px] font-bold tracking-[0.16em] uppercase">
+          <span className="font-mono text-[10px] font-bold tracking-[0.16em] uppercase">
             VIEW
           </span>
         </motion.div>

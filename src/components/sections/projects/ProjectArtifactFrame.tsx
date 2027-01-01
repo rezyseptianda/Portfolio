@@ -9,8 +9,10 @@ interface ProjectArtifactFrameProps {
   hasImage: boolean;
   aspectClass?: string;
   showHud?: boolean;
+  hudLabel?: string;
   grayscaleOnRest?: boolean;
   sizes?: string;
+  stagePaddingClass?: string;
 }
 
 function BlueprintArtwork({ motif }: { motif: BlueprintMotif }) {
@@ -249,35 +251,159 @@ export function ProjectArtifactFrame({
   hasImage,
   aspectClass = "aspect-[4/3]",
   showHud = true,
+  hudLabel,
   grayscaleOnRest = false,
   sizes = "(max-width: 1024px) 100vw, 460px",
+  stagePaddingClass = "p-4 sm:p-5",
 }: ProjectArtifactFrameProps) {
   const [imageError, setImageError] = useState(false);
+  const [backdropError, setBackdropError] = useState(false);
   const showImage = hasImage && !imageError;
+
+  const previewMode = project.previewMode ?? "stage";
+  const previewFrame = project.previewFrame ?? "none";
+  const customBackdrop = project.previewBackdrop;
+  const usingCustomBackdrop = Boolean(customBackdrop && !backdropError);
+  const backdropSrc = usingCustomBackdrop ? customBackdrop! : project.imagePath;
+  const displayHudLabel = hudLabel ?? project.code;
+
+  const renderStagedSubject = () => {
+    const imgBaseClass = `block w-auto h-auto object-contain transition-all duration-500 ease-out ${
+      grayscaleOnRest
+        ? "grayscale brightness-95 group-hover/card:grayscale-0 group-hover/card:brightness-100"
+        : ""
+    }`;
+
+    const buildImg = (sizeLimitClass: string) => (
+      <Image
+        src={project.imagePath}
+        alt={`${project.title} — ${project.subtitle}`}
+        width={1600}
+        height={1000}
+        sizes={sizes}
+        onError={() => setImageError(true)}
+        className={`${imgBaseClass} ${sizeLimitClass}`}
+      />
+    );
+
+    switch (previewFrame) {
+      case "browser":
+        return (
+          <div className="inline-flex flex-col overflow-hidden rounded-lg border border-white/15 bg-[#161616] shadow-2xl">
+            <div
+              aria-hidden="true"
+              className="flex h-5 shrink-0 items-center gap-1.5 border-b border-white/10 bg-[#181818] px-2.5"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-white/30" />
+              <span className="h-1.5 w-1.5 rounded-full bg-white/20" />
+              <span className="h-1.5 w-1.5 rounded-full bg-white/12" />
+            </div>
+            <div className="overflow-hidden bg-[#0E0E0E]">
+              {buildImg("max-h-[calc(100cqh-20px)] max-w-[100cqw]")}
+            </div>
+          </div>
+        );
+
+      case "desktop":
+        return (
+          <div className="inline-flex flex-col overflow-hidden rounded-md border border-white/18 bg-[#181818] shadow-2xl">
+            <div
+              aria-hidden="true"
+              className="flex h-5 shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-[#1C1C1C] px-2.5 font-mono text-[9px] tracking-[0.08em] text-neutral-400"
+            >
+              <span className="truncate uppercase">{project.title}</span>
+              <span className="flex shrink-0 items-center gap-2 text-[10px] leading-none text-neutral-500">
+                <span>−</span>
+                <span>□</span>
+                <span>×</span>
+              </span>
+            </div>
+            <div className="overflow-hidden bg-[#111111]">
+              {buildImg("max-h-[calc(100cqh-20px)] max-w-[100cqw]")}
+            </div>
+          </div>
+        );
+
+      case "phone":
+        return (
+          <div className="inline-flex overflow-hidden rounded-[18px] border border-white/20 bg-[#0A0A0A] p-1 shadow-2xl">
+            <div className="overflow-hidden rounded-[14px]">
+              {buildImg("max-h-[calc(100cqh-10px)] max-w-[calc(100cqw-10px)]")}
+            </div>
+          </div>
+        );
+
+      case "none":
+      default:
+        return (
+          <div className="inline-flex overflow-hidden rounded-lg shadow-2xl">
+            {buildImg("max-h-[100cqh] max-w-[100cqw]")}
+          </div>
+        );
+    }
+  };
 
   return (
     <div
       className={`relative w-full overflow-hidden bg-[#0E0E0E] ${aspectClass}`}
     >
       {showImage ? (
-        <>
-          <Image
-            src={project.imagePath}
-            alt={`${project.title} — ${project.subtitle}`}
-            fill
-            sizes={sizes}
-            onError={() => setImageError(true)}
-            className={`object-cover object-center transition-all duration-500 ease-out ${
-              grayscaleOnRest
-                ? "grayscale brightness-90 group-hover/card:grayscale-0 group-hover/card:brightness-100"
-                : ""
-            }`}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0A0A]/70 via-transparent to-transparent"
-          />
-        </>
+        previewMode === "composed" ? (
+          <>
+            <Image
+              src={project.imagePath}
+              alt={`${project.title} — ${project.subtitle}`}
+              fill
+              sizes={sizes}
+              onError={() => setImageError(true)}
+              className={`object-cover object-center transition-all duration-500 ease-out ${
+                grayscaleOnRest
+                  ? "grayscale brightness-90 group-hover/card:grayscale-0 group-hover/card:brightness-100"
+                  : ""
+              }`}
+            />
+            {showHud ? (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0A0A]/75 via-transparent to-transparent"
+              />
+            ) : null}
+          </>
+        ) : (
+          <>
+            {/* Atmospheric Background Layer ("The Damai" stage feel) */}
+            <Image
+              src={backdropSrc}
+              alt=""
+              aria-hidden="true"
+              fill
+              sizes={sizes}
+              onError={() => {
+                if (usingCustomBackdrop) setBackdropError(true);
+              }}
+              className={`object-cover object-center transition-all duration-500 ease-out ${
+                usingCustomBackdrop
+                  ? "scale-105 brightness-[0.5] saturate-[0.9]"
+                  : "scale-110 blur-xl brightness-[0.38] saturate-[0.85]"
+              } ${grayscaleOnRest ? "grayscale group-hover/card:grayscale-0" : ""}`}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(circle at center, rgba(10,10,10,0.06) 0%, rgba(10,10,10,0.62) 100%)",
+              }}
+            />
+
+            {/* Foreground Uncropped Subject */}
+            <div className={`absolute inset-0 z-10 ${stagePaddingClass}`}>
+              <div className="flex h-full w-full items-center justify-center [container-type:size]">
+                {renderStagedSubject()}
+              </div>
+            </div>
+          </>
+        )
       ) : (
         <div
           className="relative h-full w-full"
@@ -292,8 +418,8 @@ export function ProjectArtifactFrame({
       )}
 
       {showHud ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-[#0A0A0A]/90 via-[#0A0A0A]/65 to-transparent px-3.5 py-2.5 font-mono text-[10px] tracking-[0.14em] uppercase sm:text-[11px]">
-          <span className="truncate text-[#E5B85C]">{project.code}</span>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-2 bg-gradient-to-t from-[#0A0A0A]/92 via-[#0A0A0A]/70 to-transparent px-3.5 py-2.5 font-mono text-[10px] tracking-[0.14em] uppercase sm:text-[11px]">
+          <span className="truncate text-[#E5B85C]">{displayHudLabel}</span>
           <span className="shrink-0 text-neutral-300">
             {showImage ? project.status : "BLUEPRINT"}
           </span>

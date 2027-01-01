@@ -23,6 +23,9 @@ export type BlueprintMotif =
   | "RESERVATION_MATRIX_UI"
   | "DESKTOP_INVENTORY_SCHEMA";
 
+export type ProjectPreviewMode = "stage" | "composed";
+export type ProjectPreviewFrame = "none" | "browser" | "phone" | "desktop";
+
 export interface ProjectLinks {
   github?: string;
   live?: string;
@@ -51,6 +54,12 @@ export interface ProjectEntry {
   links?: ProjectLinks;
   imagePath: string;
   blueprintMotif: BlueprintMotif;
+  /** Optional preview mode: "stage" (uncropped subject over blurred backdrop) or "composed" (full-bleed composite export). */
+  previewMode?: ProjectPreviewMode;
+  /** Optional separate atmospheric photo path behind the subject when previewMode is "stage". */
+  previewBackdrop?: string;
+  /** Optional minimal window/device chrome frame for uncomposed screenshots in "stage" mode. */
+  previewFrame?: ProjectPreviewFrame;
 }
 
 export const PROJECT_FILTERS: readonly ProjectCategory[] = [
@@ -73,7 +82,7 @@ export const PROJECTS_HEADER = {
  * Verified project archive.
  *
  * HOW TO ADD A FUTURE PROJECT (non-CV / personal / archive):
- * 1. Drop a 4:3 screenshot into `public/projects/<slug>.jpg` (optional; falls back to SVG blueprint).
+ * 1. Drop a screenshot or 1600x1000 / 4:3 composite into `public/projects/<slug>.jpg` (optional; falls back to SVG blueprint).
  * 2. Append one typed `ProjectEntry` object to `PROJECTS_ARCHIVE` below:
  *    {
  *      id: "07", slug: "my-build", code: "[07 · PERSONAL_LAB]", title: "MY BUILD",
@@ -82,8 +91,9 @@ export const PROJECTS_HEADER = {
  *      heroMetric: "...", metricLabel: "...", summary: "...", highlights: ["..."],
  *      tags: ["Next.js", "TypeScript"], links: { github: "https://..." },
  *      imagePath: "/projects/my-build.jpg", blueprintMotif: "RESERVATION_MATRIX_UI",
+ *      previewMode: "stage", previewFrame: "browser",
  *    }
- * 3. Filter counts, vertical reel slides, grid cards, and the Featured/All toggle update automatically.
+ * 3. Row numbers, bracket caption counters, filter counts, reel slides, and grid cards update automatically.
  */
 export const PROJECTS_ARCHIVE: ProjectEntry[] = [
   {
@@ -114,6 +124,38 @@ export const PROJECTS_ARCHIVE: ProjectEntry[] = [
     },
     imagePath: "/projects/temankamu.jpg",
     blueprintMotif: "CV_BOUNDING_BOX_RETICLE",
+    previewMode: "stage",
+    previewFrame: "none",
+  },
+  {
+    id: "03",
+    slug: "ecoflow",
+    code: "[03 · PIMNAS_37]",
+    title: "ECOFLOW",
+    subtitle: "IoT Irrigation Waste Management System",
+    category: "IOT",
+    year: "2024",
+    featured: true,
+    source: "cv",
+    status: "Finalist",
+    role: "Lead Hardware-Software Engineer",
+    impactHook: "PIMNAS 37 Finalist · PKM Grant",
+    heroMetric: "PIMNAS 37",
+    metricLabel: "National Finalist & PKM Grant",
+    summary:
+      "Automated ESP32-based irrigation waste monitoring system paired with a synchronized Flutter mobile app for real-time telemetry and accumulation alerts.",
+    highlights: [
+      "Led end-to-end engineering execution from hardware-software co-design (ESP32, MQTT, Firebase) to field testing.",
+      "Secured a competitive Kemendikbudristek PKM national research grant and represented Syiah Kuala University at the PIMNAS ke-37 National Finals (Oct 2024).",
+    ],
+    tags: ["Flutter", "ESP32", "MQTT", "Firebase", "IoT"],
+    links: {
+      article: "https://usk.ac.id/usk-lepas-kontingen-pimnas-ke-37/", // TODO: Insert verified EcoFlow PIMNAS article URL
+    },
+    imagePath: "/projects/ecoflow.jpg",
+    blueprintMotif: "IOT_SENSOR_TOPOLOGY",
+    previewMode: "stage",
+    previewFrame: "none",
   },
   {
     id: "02",
@@ -143,34 +185,8 @@ export const PROJECTS_ARCHIVE: ProjectEntry[] = [
     },
     imagePath: "/projects/maintenx.jpg",
     blueprintMotif: "TELEMETRY_DASHBOARD_GRID",
-  },
-  {
-    id: "03",
-    slug: "ecoflow",
-    code: "[03 · PIMNAS_37]",
-    title: "ECOFLOW",
-    subtitle: "IoT Irrigation Waste Management System",
-    category: "IOT",
-    year: "2024",
-    featured: true,
-    source: "cv",
-    status: "Finalist",
-    role: "Lead Hardware-Software Engineer",
-    impactHook: "PIMNAS 37 Finalist · PKM Grant",
-    heroMetric: "PIMNAS 37",
-    metricLabel: "National Finalist & PKM Grant",
-    summary:
-      "Automated ESP32-based irrigation waste monitoring system paired with a synchronized Flutter mobile app for real-time telemetry and accumulation alerts.",
-    highlights: [
-      "Led end-to-end engineering execution from hardware-software co-design (ESP32, MQTT, Firebase) to field testing.",
-      "Secured a competitive Kemendikbudristek PKM national research grant and represented Syiah Kuala University at the PIMNAS ke-37 National Finals (Oct 2024).",
-    ],
-    tags: ["Flutter", "ESP32", "MQTT", "Firebase", "IoT"],
-    links: {
-      article: "https://usk.ac.id/usk-lepas-kontingen-pimnas-ke-37/", // TODO: Insert verified EcoFlow PIMNAS article URL
-    },
-    imagePath: "/projects/ecoflow.jpg",
-    blueprintMotif: "IOT_SENSOR_TOPOLOGY",
+    previewMode: "stage",
+    previewFrame: "browser",
   },
   {
     id: "04",
@@ -199,6 +215,8 @@ export const PROJECTS_ARCHIVE: ProjectEntry[] = [
     },
     imagePath: "/projects/foodsaver.jpeg",
     blueprintMotif: "MOBILE_WIREFRAME_FLOW",
+    previewMode: "stage",
+    previewFrame: "none",
   },
   {
     id: "05",
@@ -224,6 +242,8 @@ export const PROJECTS_ARCHIVE: ProjectEntry[] = [
     tags: ["React", "Vite", "Tailwind CSS", "PostgreSQL", "Full-Stack"],
     imagePath: "/projects/upt-dti-booking.jpg",
     blueprintMotif: "RESERVATION_MATRIX_UI",
+    previewMode: "stage",
+    previewFrame: "browser",
   },
   {
     id: "06",
@@ -249,8 +269,24 @@ export const PROJECTS_ARCHIVE: ProjectEntry[] = [
     tags: ["Python", "Tkinter", "HCD", "Excel Automation", "Desktop GUI"],
     imagePath: "/projects/samsat-inventory.jpg",
     blueprintMotif: "DESKTOP_INVENTORY_SCHEMA",
+    previewMode: "stage",
+    previewFrame: "desktop",
   },
 ];
+
+export function getProjectTagCode(project: ProjectEntry): string {
+  return project.code.replace(/^\[\d+\s*·\s*/, "").replace(/\]$/, "");
+}
+
+export function formatProjectCaption(
+  project: ProjectEntry,
+  displayIndex: number,
+  totalCount: number
+): string {
+  const pos = String(displayIndex + 1).padStart(2, "0");
+  const total = String(totalCount).padStart(2, "0");
+  return `[${pos}/${total} · ${getProjectTagCode(project)}]`;
+}
 
 export function filterProjects(
   entries: ProjectEntry[],
