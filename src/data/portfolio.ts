@@ -17,7 +17,7 @@ export const portfolioData: PortfolioData = {
     name: "Rezy Septianda",
     domain: "https://rezyseptianda.site",
     locale: "en_US",
-    title: "Rezy Septianda — Product-Minded Software Engineer & Frontend Builder",
+    title: "Rezy Septianda | Portfolio",
     description:
       "Official portfolio of Rezy Septianda. Explore selected engineering projects, work experience, organizational leadership, and working principles. Available for full-time roles and international collaborations.",
     keywords: [

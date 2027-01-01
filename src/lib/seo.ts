@@ -55,11 +55,6 @@ export function buildPortfolioMetadata(data: PortfolioData): Metadata {
         "max-video-preview": -1,
       },
     },
-    icons: {
-      icon: "/icon.svg",
-      shortcut: "/icon.svg",
-      apple: "/icon.svg",
-    },
   };
 }
 
